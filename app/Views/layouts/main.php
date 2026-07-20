@@ -56,10 +56,10 @@
         <div class="container">
             <div class="row align-items-center g-3">
                 <div class="col-md-6 text-center text-md-start small">
-                    <span class="fw-bold text-white">&copy; Juillet 2026</span> &bull; Examen Projet Final S4 Info & Design
+                    <span class="fw-bold text-white">&copy; Juillet 2026</span> &bull; Projet Final Design
                 </div>
                 <div class="col-md-6 text-center text-md-end font-monospace extra-small">
-                    Binôme: DahKoul & Mialisoaa
+                    Binôme: 4078-4317
                 </div>
             </div>
         </div>

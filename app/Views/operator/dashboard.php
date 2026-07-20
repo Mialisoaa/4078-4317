@@ -6,6 +6,7 @@
 
 <div class="container mb-5">
     <div class="row g-3 mb-4">
+
         <div class="col-md-4">
             <div class="card text-white bg-success h-100">
                 <div class="card-body">
@@ -30,29 +31,90 @@
                 </div>
             </div>
         </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase text-dark-50 text-dark">Commissions Redistribuées</h6>
+                    <h2 class="card-text text-dark"><?= number_format($total_paid_out_commissions, 2, ',', ' ') ?> Ar</h2>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="row g-4">
         <div class="col-lg-5">
             <div class="card mb-4 shadow-sm">
-                <div class="card-header bg-secondary text-white fw-bold">Configuration des Prefixes</div>
-                <div class="card-body">
-                    <form action="<?= base_url('operator-controller/add-prefix') ?>" method="POST" class="input-group mb-3">
-                        <input type="text" name="prefix" class="form-control" placeholder="Ex: 034" maxlength="3" required>
-                        <button class="btn btn-dark" type="submit">Ajouter</button>
-                    </form>
-                    <div class="d-flex flex-wrap gap-2">
-                        <?php if (!empty($prefixes)): foreach ($prefixes as $p): ?>
-                                <span class="badge bg-light text-dark border border-secondary p-2 fs-6">
-                                    <?= esc($p['prefix']) ?>
-                                </span>
-                            <?php endforeach;
-                        else: ?>
-                            <p class="text-muted small m-0">Aucun prefixe configure.</p>
-                        <?php endif; ?>
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-header bg-dark text-white fw-bold">🚀 Taxe de Routage Inter-Opérateur</div>
+                    <div class="card-body">
+                        <form action="<?= base_url('operator-controller/update-settings') ?>" method="POST">
+                            <label class="form-label small text-muted">Surplus en commission (%) pour transferts externes</label>
+                            <div class="input-group">
+                                <input type="number" name="external_transfer_commission_pct" step="0.1" class="form-control font-monospace" value="<?= esc($external_commission_pct) ?>" required>
+                                <span class="input-group-text">%</span>
+                                <button class="btn btn-primary" type="submit">Mettre à jour</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
+                <div class="card-header bg-secondary text-white fw-bold">Configuration des Réseaux Opérateurs</div>
+                <div class="card-body">
+
+                    <form action="<?= base_url('operator-controller/add-prefix') ?>" method="POST" class="mb-4">
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <input type="text" name="prefix" class="form-control" placeholder="Ex: 032" maxlength="3" required>
+                            </div>
+                            <div class="col-md-5">
+                                <select name="is_own" class="form-select" required>
+                                    <option value="1">Interne</option>
+                                    <option value="0">Autre</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-dark w-100" type="submit">Add</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <h6 class="fw-bold text-success mb-2">Nos Préfixes :</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <?php
+                        $ownFound = false;
+                        if (!empty($prefixes)): foreach ($prefixes as $p):
+                                if ($p['is_own'] == 1): $ownFound = true;
+                        ?>
+                                    <span class="badge bg-success p-2 fs-6 font-monospace"><?= esc($p['prefix']) ?></span>
+                        <?php
+                                endif;
+                            endforeach;
+                        endif;
+                        if (!$ownFound): echo '<p class="text-muted small m-0">Aucun préfixe interne configuré.</p>';
+                        endif;
+                        ?>
+                    </div>
+
+                    <h6 class="fw-bold text-danger mb-2">Autres :</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <?php
+                        $extFound = false;
+                        if (!empty($prefixes)): foreach ($prefixes as $p):
+                                if ($p['is_own'] == 0): $extFound = true;
+                        ?>
+                                    <span class="badge bg-danger p-2 fs-6 font-monospace"><?= esc($p['prefix']) ?></span>
+                        <?php
+                                endif;
+                            endforeach;
+                        endif;
+                        if (!$extFound): echo '<p class="text-muted small m-0">Aucun préfixe externe configuré.</p>';
+                        endif;
+                        ?>
+                    </div>
+
+                </div>
             </div>
+
 
             <div class="card shadow-sm">
                 <div class="card-header bg-secondary text-white fw-bold">Baremes de Frais Operateur</div>

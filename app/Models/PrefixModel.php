@@ -10,5 +10,5 @@ class PrefixModel extends Model
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $allowedFields    = ['prefix'];
+    protected $allowedFields    = ['prefix', 'is_own'];
 }

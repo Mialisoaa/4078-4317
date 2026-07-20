@@ -62,11 +62,11 @@ class ClientController extends BaseController
 
         $sessionUser = session()->get('client_user');
         $data['client'] = $clientModel->find($sessionUser['id']);
-        
+
         // Fetch operations ledger
         $data['history'] = $transModel->where('client_id', $sessionUser['id'])
-                                      ->orderBy('id', 'DESC')
-                                      ->findAll();
+            ->orderBy('id', 'DESC')
+            ->findAll();
 
         return view('client/dashboard', $data);
     }
@@ -96,12 +96,12 @@ class ClientController extends BaseController
         // Tiered fee rule validation logic processing
         if ($type === 'retrait' || $type === 'transfert') {
             $rule = $feeModel->where('type', $type)
-                             ->where('min_amount <=', $amount)
-                             ->where('max_amount >=', $amount)
-                             ->first();
-            
+                ->where('min_amount <=', $amount)
+                ->where('max_amount >=', $amount)
+                ->first();
+
             $fee = $rule ? (float)$rule['fee'] : 0.0;
-            
+
             if ($client['balance'] < ($amount + $fee)) {
                 return redirect()->back()->with('error', 'Solde insuffisant. (Frais requis: ' . number_format($fee) . ' Ar).');
             }
@@ -110,11 +110,9 @@ class ClientController extends BaseController
         // Ledger Entry execution blocks
         if ($type === 'depot') {
             $clientModel->update($client['id'], ['balance' => $client['balance'] + $amount]);
-        } 
-        elseif ($type === 'retrait') {
+        } elseif ($type === 'retrait') {
             $clientModel->update($client['id'], ['balance' => $client['balance'] - ($amount + $fee)]);
-        } 
-        elseif ($type === 'transfert') {
+        } elseif ($type === 'transfert') {
             $receiverPhone = $this->request->getPost('receiver_phone');
             if ($receiverPhone === $client['phone_number']) {
                 return redirect()->back()->with('error', 'Impossible d\'envoyer vers votre propre numéro.');
@@ -129,6 +127,59 @@ class ClientController extends BaseController
             $clientModel->update($client['id'], ['balance' => $client['balance'] - ($amount + $fee)]);
             $clientModel->update($receiver['id'], ['balance' => $receiver['balance'] + $amount]);
         }
+
+        // Inside app/Controllers/ClientController.php -> postTransaction() method
+        if ($type === 'transfert') {
+            $receiverPhone = $this->request->getPost('receiver_phone');
+            $destPrefix    = substr($receiverPhone, 0, 3);
+
+            $prefixModel = new PrefixModel();
+            $targetNetwork = $prefixModel->where('prefix', $destPrefix)->first();
+
+            if (!$targetNetwork) {
+                return redirect()->back()->with('error', 'Opérateur destinataire non supporté.');
+            }
+
+            $extCommission = 0.0;
+            // If target network is a competitor (is_own == 0), extract penalty percentage
+            if ((int)$targetNetwork['is_own'] === 0) {
+                $db = \Config\Database::connect();
+                $setting = $db->table('settings')->where('key', 'external_transfer_commission_pct')->get()->getRowArray();
+                $pct = $setting ? (float)$setting['value'] : 0.0;
+
+                // Calculate competitor percentage fee
+                $extCommission = $amount * ($pct / 100);
+            }
+
+            // Calculate your standard tiered fee from scale parameters
+            $rule = $feeModel->where('type', 'transfert')
+                ->where('min_amount <=', $amount)
+                ->where('max_amount >=', $amount)
+                ->first();
+            $yourFee = $rule ? (float)$rule['fee'] : 0.0;
+
+            // Check if client can afford the transaction + your fee + external network commission
+            $totalDeduction = $amount + $yourFee + $extCommission;
+            if ($client['balance'] < $totalDeduction) {
+                return redirect()->back()->with('error', 'Solde insuffisant. Requis: ' . number_format($totalDeduction) . ' Ar (Frais inclus).');
+            }
+
+            // Process double-entry balance modifications
+            $receiver = $clientModel->where('phone_number', $receiverPhone)->first();
+            $clientModel->update($client['id'], ['balance' => $client['balance'] - $totalDeduction]);
+            $clientModel->update($receiver['id'], ['balance' => $receiver['balance'] + $amount]);
+
+            // Save transactional audit entries
+            $transModel->insert([
+                'client_id'           => $client['id'],
+                'type'                => 'transfert',
+                'amount'              => $amount,
+                'fee'                 => $yourFee, // Goes to YOUR CA box
+                'external_commission' => $extCommission, // Logged separately for competing operator
+                'related_phone'       => $receiverPhone
+            ]);
+        }
+
 
         // Add history record log
         $transModel->insert([
