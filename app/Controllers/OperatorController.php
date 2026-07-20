@@ -49,6 +49,6 @@ class OperatorController extends BaseController
             $feeModel->update($id, ['fee' => (float)$fee]);
         }
 
-        return redirect()->to('operator');
+        return redirect()->to('operator-controller');
     }
 }

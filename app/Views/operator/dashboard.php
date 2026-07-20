@@ -73,7 +73,7 @@
                                             <td class="text-capitalize fw-semibold"><?= esc($f['type']) ?></td>
                                             <td class="small"><?= number_format($f['min_amount']) ?> - <?= number_format($f['max_amount']) ?></td>
                                             <td>
-                                                <form action="<?= base_url('operator-controller/updateFee') ?>" method="POST" class="d-flex">
+                                                <form action="<?= base_url('operator-controller/update-fee') ?>" method="POST" class="d-flex">
                                                     <input type="hidden" name="id" value="<?= $f['id'] ?>">
                                                     <input type="number" name="fee" class="form-control form-control-sm me-1" value="<?= esc($f['fee']) ?>" style="width: 80px;" required>
                                                     <button type="submit" class="btn btn-sm btn-success">save</button>
