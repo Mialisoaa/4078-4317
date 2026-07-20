@@ -31,7 +31,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 pt-4">
             <div class="card text-white bg-warning h-100">
                 <div class="card-body">
                     <h6 class="card-title text-uppercase text-dark-50 text-dark">Commissions Redistribuées</h6>
@@ -46,7 +46,7 @@
         <div class="col-lg-5">
             <div class="card mb-4 shadow-sm">
                 <div class="card mb-4 shadow-sm">
-                    <div class="card-header bg-dark text-white fw-bold">🚀 Taxe de Routage Inter-Opérateur</div>
+                    <div class="card-header bg-dark text-white fw-bold">Taxe de Routage Inter-Opérateur</div>
                     <div class="card-body">
                         <form action="<?= base_url('operator-controller/update-settings') ?>" method="POST">
                             <label class="form-label small text-muted">Surplus en commission (%) pour transferts externes</label>
@@ -72,7 +72,7 @@
                                     <option value="0">Autre</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-3 p-3">
                                 <button class="btn btn-dark w-100" type="submit">Add</button>
                             </div>
                         </div>

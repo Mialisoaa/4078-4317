@@ -35,11 +35,18 @@
                                  Espace Opérateur  
                             </a>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item pl-3 border-start border-secondary">
                             <a class="nav-link btn btn-sm btn-outline-warning px-3 text-dark fw-bold bg-warning" href="<?= base_url('client-controller') ?>">
                                  Espace Client 
                             </a>
                         </li>
+                        <?php if (session()->get('client_user')): ?>
+                        <li class="nav-item ms-2 pl-3 pt-1 border-start border-secondary">
+                            <a class="btn btn-sm btn-danger px-3 font-monospace" href="<?= base_url('client-controller/logout') ?>">
+                                Déconnexion Client
+                            </a>
+                        </li>
+                        <?php endif; ?>
                     </ul>
                 </div>
             </div>
@@ -59,7 +66,7 @@
                     <span class="fw-bold text-white">&copy; Juillet 2026</span> &bull; Projet Final Design
                 </div>
                 <div class="col-md-6 text-center text-md-end font-monospace extra-small">
-                    Binôme: 4078-4317
+                    4078-4317
                 </div>
             </div>
         </div>
