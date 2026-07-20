@@ -22,31 +22,49 @@ class ClientController extends BaseController
     // Responds to POST: http://localhost:8080/client-controller/auth
     public function postAuth()
     {
-        $phone = $this->request->getPost('phone_number');
-        if (empty($phone)) {
-            return redirect()->back()->with('error', 'Numéro de téléphone obligatoire.');
+        // 1. Fetch input and strip down basic string layout spacing
+        $phone = trim((string)$this->request->getPost('phone_number'));
+
+        // 2. Structural Length Validation (Must match Madagascar mobile length rules: 10 digits)
+        if (empty($phone) || strlen($phone) !== 10) {
+            return redirect()->back()->with('error', 'Le numéro de téléphone doit comporter exactement 10 chiffres.');
         }
 
-        // Exact 3-character carrier prefix validation check
+        // 3. Extract the 3-character carrier prefix segment (e.g., '033' out of '0331234567')
         $sub = substr($phone, 0, 3);
-        $prefixModel = new PrefixModel();
-        if (!$prefixModel->where('prefix', $sub)->first()) {
-            return redirect()->back()->with('error', 'Opérateur non valide pour ce numéro.');
+        $prefixModel = new \App\Models\PrefixModel();
+
+        // Find the network prefix properties globally
+        $networkMatch = $prefixModel->where('prefix', $sub)->first();
+
+        // 4. Verification Check: Does this operator prefix exist anywhere in our configuration?
+        if (!$networkMatch) {
+            return redirect()->back()->with('error', 'Opérateur réseau inconnu ou non pris en charge.');
         }
 
-        $clientModel = new ClientModel();
+        // 5. CRITICAL SECURITY FIX: Explicitly deny authentication if the network is a competitor (is_own == 0)
+        if ((int)$networkMatch['is_own'] !== 1) {
+            return redirect()->back()->with('error', 'Connexion refusée : Ce numéro de téléphone appartient à un opérateur concurrent.');
+        }
+
+        // 6. User Account Logic
+        $clientModel = new \App\Models\ClientModel();
         $user = $clientModel->where('phone_number', $phone)->first();
 
-        // Automatic instant registration if phone layout is valid
+        // Automatic instant registration if phone is valid and belongs to your internal network
         if (!$user) {
             $clientModel->insert([
                 'phone_number' => $phone,
                 'balance'      => 0.0
             ]);
+            // Retrieve the freshly generated account profile
             $user = $clientModel->where('phone_number', $phone)->first();
         }
 
+        // 7. Store user record array indicators inside session handler arrays
         session()->set('client_user', $user);
+
+        // 8. Redirect cleanly to the main workspace dashboard screen
         return redirect()->to('client-controller/dashboard');
     }
 
