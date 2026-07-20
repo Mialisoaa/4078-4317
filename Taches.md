@@ -60,3 +60,15 @@ Contrôleur : app/Controllers/Client.php :
 -Modèles : BaremeFraisModel 
 -Vues 
 -Barème de frais 
+
+Version 2 (ajout de l'option transfert): 
+cote client : 
+- Option inclure frais de retrait lors de l'envoi
+- Envoi multiple vers plusieurs numéros (divise le montant pour chaque numéro)
+
+du coté operateur : 
+Coté opérateur
+Configuration des préfixes valable pour les autres opérateurs (ex: 032 et 031, …)
+Configuration % en plus de commissions pour les transferts vers les autres opérateurs 
+Sur la page “Situation gain via les différents frais” , séparer opérateur et autres opérateurs
+Situation des montants à envoyer à chaque opérateur
