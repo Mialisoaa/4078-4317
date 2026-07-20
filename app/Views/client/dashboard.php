@@ -16,7 +16,7 @@
         </div>
 
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-secondary text-white fw-bold py-3">💸 Effectuer une Opération</div>
+            <div class="card-header bg-secondary text-white fw-bold py-3"> Effectuer une Opération</div>
             <div class="card-body p-4">
                 
                 <?php if(session()->getFlashdata('success')): ?>
@@ -55,7 +55,7 @@
     <!-- Right Side History Array Block Grid view -->
     <div class="col-lg-7">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-secondary text-white fw-bold py-3">📋 Historique des Mouvements de Compte</div>
+            <div class="card-header bg-secondary text-white fw-bold py-3"> Historique des Mouvements de Compte</div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover table-striped align-middle mb-0 small">
@@ -84,7 +84,8 @@
                             <?php endforeach; else: ?>
                                 <tr>
                                     <td colspan="5" class="text-center text-muted py-5">Aucune transaction enregistrée pour le moment.</td>
-                                endforeach; endif; ?>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>

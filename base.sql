@@ -28,8 +28,3 @@ CREATE TABLE IF NOT EXISTS transactions (
     FOREIGN KEY(client_id) REFERENCES clients(id)
 );
 
-INSERT OR IGNORE INTO prefixes (prefix) VALUES ('033'), ('037');
-INSERT OR IGNORE INTO fee_scales (type, min_amount, max_amount, fee) VALUES 
-('retrait', 0, 10000, 200),
-('retrait', 10001, 50000, 500),
-('transfert', 0, 20000, 150);
