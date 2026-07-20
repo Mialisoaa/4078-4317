@@ -27,6 +27,8 @@
                 <?php endif; ?>
 
                 <form action="<?= base_url('client-controller/transaction') ?>" method="POST">
+                    <?= csrf_field() ?>
+
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-secondary">Type d'opération</label>
                         <select name="type" id="typeEngine" class="form-select" onchange="checkType()" required>
@@ -36,14 +38,45 @@
                         </select>
                     </div>
 
-                    <div class="mb-3 d-none" id="destBlock">
-                        <label class="form-label small fw-bold text-secondary">Numéro du destinataire</label>
-                        <input type="text" name="receiver_phone" class="form-control font-monospace" placeholder="Ex: 0371234567" maxlength="10">
+                    <!-- ① Toggle : inclure les frais dans le montant (retrait) -->
+                    <div class="mb-3 d-none" id="retraitBlock">
+                        <div class="form-check form-switch border rounded p-3 bg-light">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   name="include_fee" id="includeFeeSwitch" value="1">
+                            <label class="form-check-label small" for="includeFeeSwitch">
+                                <span class="fw-bold">Inclure les frais dans le montant</span><br>
+                                <span class="text-muted" style="font-size:.78rem">Le montant saisi inclut déjà les frais — vous recevez <em>montant − frais</em></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- ② Destinataire(s) — envoi simple ou multiple (transfert) -->
+                    <div class="d-none" id="destBlock">
+                        <div class="mb-2 d-flex justify-content-between align-items-center">
+                            <label class="form-label small fw-bold text-secondary mb-0">Numéros destinataires</label>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="addReceiver()">+ Ajouter</button>
+                        </div>
+
+                        <div id="receiversContainer">
+                            <div class="input-group mb-2 receiver-row">
+                                <span class="input-group-text bg-light text-muted small">#1</span>
+                                <input type="text" name="receiver_phones[]" class="form-control font-monospace"
+                                       placeholder="Ex: 0371234567" maxlength="10" oninput="updateSplitPreview()">
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info p-2 small mb-3 d-none" id="multiInfo">
+                            <strong>Envoi multiple :</strong> Le montant sera divisé <strong>équitablement</strong>.
+                            <span id="splitPreview" class="d-block mt-1 font-monospace text-primary fw-bold"></span>
+                        </div>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label small fw-bold text-secondary">Montant de la transaction (Ar)</label>
-                        <input type="number" name="amount" class="form-control font-monospace form-control-lg" min="1" placeholder="Montant Ar" required>
+                        <input type="number" name="amount" id="amountInput"
+                               class="form-control font-monospace form-control-lg"
+                               min="1" placeholder="Montant Ar" required oninput="updateSplitPreview()">
+                        <div class="form-text text-muted" id="feeHint"></div>
                     </div>
 
                     <button type="submit" class="btn btn-success w-100 py-2 fw-bold text-uppercase">Confirmer et Executer</button>
@@ -95,17 +128,77 @@
 </div>
 
 <script>
+var receiverCount = 1;
+
 function checkType() {
-    var mode = document.getElementById('typeEngine').value;
-    var block = document.getElementById('destBlock');
-    var input = block.querySelector('input');
+    var mode        = document.getElementById('typeEngine').value;
+    var destBlock   = document.getElementById('destBlock');
+    var retraitBlock = document.getElementById('retraitBlock');
+    var feeHint     = document.getElementById('feeHint');
+
+    destBlock.classList.add('d-none');
+    retraitBlock.classList.add('d-none');
+    feeHint.textContent = '';
+
+    // Retirer required de tous les champs destinataires
+    document.querySelectorAll('#receiversContainer input').forEach(function(el) {
+        el.removeAttribute('required');
+    });
+
     if (mode === 'transfert') {
-        block.classList.remove('d-none');
-        input.setAttribute('required', 'required');
+        destBlock.classList.remove('d-none');
+        var first = document.querySelector('#receiversContainer input');
+        if (first) first.setAttribute('required', 'required');
+        updateSplitPreview();
+    } else if (mode === 'retrait') {
+        retraitBlock.classList.remove('d-none');
+        feeHint.textContent = 'Des frais s\'appliquent selon le barème en vigueur.';
+    }
+}
+
+function addReceiver() {
+    receiverCount++;
+    var container = document.getElementById('receiversContainer');
+    var row = document.createElement('div');
+    row.className = 'input-group mb-2 receiver-row';
+    row.innerHTML =
+        '<span class="input-group-text bg-light text-muted small">#' + receiverCount + '</span>' +
+        '<input type="text" name="receiver_phones[]" class="form-control font-monospace"' +
+        '       placeholder="Ex: 0381234567" maxlength="10" oninput="updateSplitPreview()">' +
+        '<button type="button" class="btn btn-outline-danger btn-sm px-2" onclick="removeReceiver(this)">✕</button>';
+    container.appendChild(row);
+    updateSplitPreview();
+    updateReceiverLabels();
+}
+
+function removeReceiver(btn) {
+    if (document.querySelectorAll('.receiver-row').length > 1) {
+        btn.closest('.receiver-row').remove();
+        receiverCount--;
+        updateReceiverLabels();
+        updateSplitPreview();
+    }
+}
+
+function updateReceiverLabels() {
+    document.querySelectorAll('.receiver-row').forEach(function(row, i) {
+        var lbl = row.querySelector('.input-group-text');
+        if (lbl) lbl.textContent = '#' + (i + 1);
+    });
+}
+
+function updateSplitPreview() {
+    var amount  = parseFloat(document.getElementById('amountInput').value) || 0;
+    var count   = document.querySelectorAll('.receiver-row').length;
+    var info    = document.getElementById('multiInfo');
+    var preview = document.getElementById('splitPreview');
+    if (count > 1 && amount > 0) {
+        info.classList.remove('d-none');
+        preview.textContent = '→ ' + amount.toLocaleString('fr') + ' Ar ÷ ' + count +
+            ' = ' + Math.floor(amount / count).toLocaleString('fr') + ' Ar / destinataire';
     } else {
-        block.classList.add('d-none');
-        input.removeAttribute('required');
-        input.value = '';
+        info.classList.add('d-none');
+        if (preview) preview.textContent = '';
     }
 }
 </script>
