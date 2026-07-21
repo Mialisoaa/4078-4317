@@ -79,7 +79,7 @@
             <div class="card shadow-sm border-0 mb-4">
 
                 <div class="card-header bg-white fw-bold">
-                    ⚙ Configuration opérateur
+                    Configuration opérateur
                 </div>
 
 
