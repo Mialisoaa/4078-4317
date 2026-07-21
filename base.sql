@@ -25,6 +25,14 @@ CREATE TABLE IF NOT EXISTS clients (
     balance REAL DEFAULT 0.0
 );
 
+CREATE TABLE IF NOT EXISTS epargne (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    value TEXT NOT NULL,
+    montant REAL DEFAULT 0.0,
+    FOREIGN KEY(client_id) REFERENCES clients(id)
+);
+
 CREATE TABLE IF NOT EXISTS transactions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,

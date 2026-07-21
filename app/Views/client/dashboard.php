@@ -342,18 +342,27 @@
 
 
 
-                    <button
-                        class="btn btn-success w-100 py-3 fw-bold">
+                    <a
+                        href="<?= base_url('client-controller/transaction') ?>"class="btn btn-success w-100 py-3 fw-bold">
 
                         Confirmer
 
-                    </button>
+                </a>
 
 
 
                 </form>
 
 
+            </div>
+
+            <div>
+                <button
+                    class="btn btn-success w-100 py-3 fw-bold">
+
+                    Epargne
+
+                </button>
             </div>
 
 

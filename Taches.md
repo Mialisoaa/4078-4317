@@ -2,7 +2,6 @@ Mise en place de l'autochargement des modèles (4078)
 
 Implementation du controleur `OperatorController.php`(4078)
 
-Developpement de l'interface d'administration en mode deconnecte (Offline Bootstrap 5 local).
 Creation des modules de gestion : 
     Ajout de prefixes de numeros valables,
     modification dynamique des barèmes de frais par tranches, 
@@ -72,3 +71,7 @@ Configuration des préfixes valable pour les autres opérateurs (ex: 032 et 031,
 Configuration % en plus de commissions pour les transferts vers les autres opérateurs 
 Sur la page “Situation gain via les différents frais” , séparer opérateur et autres opérateurs
 Situation des montants à envoyer à chaque opérateur
+
+epargne
+pourcentage epargne
+5% -> transfert -> epargne 5%

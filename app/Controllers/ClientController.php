@@ -103,7 +103,6 @@ class ClientController extends BaseController
         $clientModel = new ClientModel();
         $feeModel    = new FeeScaleModel();
         $transModel  = new TransactionModel();
-
         $client = $clientModel->find($sessionUser['id']);
         $fee    = 0.0;
 
