@@ -1,77 +1,201 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title><?= $this->renderSection('title') ?> - Mobile Money</title>
+
     <link href="<?= base_url('css/bootstrap.min.css') ?>" rel="stylesheet">
+
     <style>
         body {
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            background-color: #f8f9fa;
+            background: #f5f6f8;
         }
+
         main {
             flex: 1;
         }
+
+        .navbar-brand {
+            letter-spacing: .5px;
+        }
+
+        .nav-link {
+            transition: .2s;
+        }
+
+        .nav-link:hover {
+            opacity: .8;
+        }
     </style>
+
 </head>
+
+
 <body>
 
+
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+
+        <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+
             <div class="container">
-                <a class="navbar-brand fw-bold font-monospace text-warning" href="#">
-                    Operator
+
+
+                <a class="navbar-brand fw-bold text-primary font-monospace"
+                    href="<?= base_url('operator-controller') ?>">
+
+                    <i class="bi bi-phone"></i>
+                    Money
+
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+
+
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav">
+
                     <span class="navbar-toggler-icon"></span>
+
                 </button>
-                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                    <ul class="navbar-nav gap-2">
+
+
+
+                <div class="collapse navbar-collapse justify-content-end"
+                    id="navbarNav">
+
+
+                    <ul class="navbar-nav align-items-center gap-2">
+
+
                         <li class="nav-item">
-                            <a class="nav-link btn btn-sm btn-outline-light px-3 text-white" href="<?= base_url('operator-controller') ?>">
-                                 Espace Opérateur  
+
+                            <a class="nav-link px-3 rounded bg-primary text-white"
+                                href="<?= base_url('operator-controller') ?>">
+
+                                Opérateur
+
                             </a>
+
                         </li>
-                        <li class="nav-item pl-3 border-start border-secondary">
-                            <a class="nav-link btn btn-sm btn-outline-warning px-3 text-dark fw-bold bg-warning" href="<?= base_url('client-controller') ?>">
-                                 Espace Client 
+
+
+
+                        <li class="nav-item">
+
+                            <a class="nav-link px-3 rounded border"
+                                href="<?= base_url('client-controller') ?>">
+
+                                Client
+
                             </a>
+
                         </li>
+
+
+
                         <?php if (session()->get('client_user')): ?>
-                        <li class="nav-item ms-2 pl-3 pt-1 border-start border-secondary">
-                            <a class="btn btn-sm btn-danger px-3 font-monospace" href="<?= base_url('client-controller/logout') ?>">
-                                Déconnexion Client
-                            </a>
-                        </li>
+
+                            <li class="nav-item ms-lg-2">
+
+                                <a class="btn btn-sm btn-outline-danger px-3"
+                                    href="<?= base_url('client-controller/logout') ?>">
+
+                                    Déconnexion
+
+                                </a>
+
+                            </li>
+
                         <?php endif; ?>
+
+
                     </ul>
+
+
                 </div>
+
+
             </div>
+
         </nav>
+
     </header>
 
-    <main class="py-5">
+
+
+
+
+    <main class="py-4">
+
+
         <div class="container">
+
             <?= $this->renderSection('content') ?>
+
         </div>
+
+
     </main>
 
-    <footer class="bg-dark text-white-50 py-4 mt-auto border-top border-secondary">
+
+
+
+
+
+    <footer class="bg-white border-top py-3">
+
+
         <div class="container">
-            <div class="row align-items-center g-3">
-                <div class="col-md-6 text-center text-md-start small">
-                    <span class="fw-bold text-white">&copy; Juillet 2026</span> &bull; Projet Final Design
+
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+
+
+                <div class="small text-muted">
+
+                    <span class="fw-semibold text-dark">
+                        © Juillet 2026
+                    </span>
+
+                    &nbsp;•&nbsp;
+
+                    Projet Final Design
+
                 </div>
-                <div class="col-md-6 text-center text-md-end font-monospace extra-small">
+
+
+
+                <div class="small font-monospace text-muted">
+
                     4078-4317
+
                 </div>
+
+
             </div>
+
+
         </div>
+
+
     </footer>
 
+
+
+
+
     <script src="<?= base_url('js/bootstrap.bundle.min.js') ?>"></script>
+
+
 </body>
+
 </html>
